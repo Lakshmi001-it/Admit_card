@@ -25,19 +25,21 @@ export default function AdmitCard({ student, schedule, settings }: AdmitCardProp
     .filter(Boolean);
 
   // Safe heights with generous margin inside A4 (297mm - 12mm = 285mm printable):
-  // 3 cards: 3 * 86mm + 2 * 4mm = 266mm (19mm safety margin on A4; even fits US Letter!)
+  // 3 cards: 3 * 88mm + 2 * 4mm = 272mm (13mm safety margin on A4)
   // 2 cards: 2 * 132mm + 7mm = 271mm (14mm safety margin on A4)
-  const cardHeight = isCompact ? "86mm" : "132mm";
+  const cardHeight = isCompact ? "88mm" : "132mm";
   const maxVisibleRows = isCompact ? 8 : 11;
   const visibleSchedule = schedule.slice(0, maxVisibleRows);
   const isDenseSchedule =
-    isCompact && (visibleSchedule.length >= 7 || (visibleSchedule.length >= 6 && settings.showPhotoBox));
+    isCompact &&
+    (visibleSchedule.length >= 7 ||
+      (visibleSchedule.length >= 6 && (settings.showPhotoBox || instructionLines.length >= 2)));
 
   // Logo sized to fill the full height of the header title block cleanly
-  const logoSize = isCompact ? "58px" : "80px";
-  const headerSideCol = settings.logoDataUrl ? (isCompact ? "62px" : "86px") : "0px";
+  const logoSize = isCompact ? "56px" : "80px";
+  const headerSideCol = settings.logoDataUrl ? (isCompact ? "60px" : "86px") : "0px";
 
-  const cellPadY = isCompact ? (isDenseSchedule ? "2px" : "3px") : "5px";
+  const cellPadY = isCompact ? (isDenseSchedule ? "1.5px" : "2.5px") : "5px";
   const tableFontSize = isCompact ? (isDenseSchedule ? "8.2px" : "8.8px") : "11px";
 
   return (
@@ -57,7 +59,6 @@ export default function AdmitCard({ student, schedule, settings }: AdmitCardProp
           border: "1.5px solid #000000",
           backgroundColor: "#ffffff",
           boxSizing: "border-box",
-          overflow: "hidden",
         }}
       >
         {/* Top Block: Header + Student Details + Timetable + Optional Instructions */}
@@ -519,9 +520,9 @@ export default function AdmitCard({ student, schedule, settings }: AdmitCardProp
           {instructionLines.length > 0 ? (
             <div
               style={{
-                padding: isCompact ? "2px 10px 1px 10px" : "5px 14px 3px 14px",
-                fontSize: isCompact ? (instructionLines.length >= 3 ? "7.2px" : "8px") : "9.5px",
-                lineHeight: isCompact ? 1.25 : 1.4,
+                padding: isCompact ? "1.5px 10px 0 10px" : "5px 14px 3px 14px",
+                fontSize: isCompact ? (instructionLines.length >= 3 ? "7px" : "7.8px") : "9.5px",
+                lineHeight: isCompact ? 1.18 : 1.4,
                 color: "#111827",
               }}
             >
@@ -531,7 +532,7 @@ export default function AdmitCard({ student, schedule, settings }: AdmitCardProp
               ) : (
                 <ul
                   style={{
-                    margin: "1px 0 0 0",
+                    margin: "0.5px 0 0 0",
                     paddingLeft: "14px",
                     listStyleType: "disc",
                   }}
@@ -551,29 +552,82 @@ export default function AdmitCard({ student, schedule, settings }: AdmitCardProp
             display: "flex",
             alignItems: "flex-end",
             justifyContent: "space-between",
-            padding: isCompact ? "6px 18px 4px 18px" : "12px 28px 10px 28px",
+            padding: isCompact ? "2px 18px 6px 18px" : "8px 28px 10px 28px",
             fontSize: isCompact ? "9px" : "11.5px",
+            lineHeight: 1.2,
             fontWeight: 700,
             color: "#000000",
+            flexShrink: 0,
           }}
         >
           <div style={{ textAlign: "center" }}>
             <div
               style={{
+                height: isCompact ? "24px" : "36px",
+                minWidth: isCompact ? "110px" : "140px",
+                display: "flex",
+                alignItems: "flex-end",
+                justifyContent: "center",
+                marginBottom: "1.5px",
+              }}
+            >
+              {settings.classTeacherSignDataUrl ? (
+                <img
+                  src={settings.classTeacherSignDataUrl}
+                  alt="Class Teacher Signature"
+                  style={{
+                    maxHeight: isCompact ? "24px" : "36px",
+                    maxWidth: isCompact ? "104px" : "134px",
+                    objectFit: "contain",
+                    display: "block",
+                  }}
+                />
+              ) : null}
+            </div>
+            <div
+              data-pdf-sign-label="true"
+              style={{
                 borderTop: "1px solid #000000",
-                paddingTop: "2px",
-                minWidth: isCompact ? "105px" : "138px",
+                paddingTop: "1.5px",
+                paddingBottom: "1px",
+                minWidth: isCompact ? "110px" : "140px",
               }}
             >
               Class Teacher Sign
             </div>
           </div>
+
           <div style={{ textAlign: "center" }}>
             <div
               style={{
+                height: isCompact ? "24px" : "36px",
+                minWidth: isCompact ? "110px" : "140px",
+                display: "flex",
+                alignItems: "flex-end",
+                justifyContent: "center",
+                marginBottom: "1.5px",
+              }}
+            >
+              {settings.principalSignDataUrl ? (
+                <img
+                  src={settings.principalSignDataUrl}
+                  alt="Principal Signature"
+                  style={{
+                    maxHeight: isCompact ? "24px" : "36px",
+                    maxWidth: isCompact ? "104px" : "134px",
+                    objectFit: "contain",
+                    display: "block",
+                  }}
+                />
+              ) : null}
+            </div>
+            <div
+              data-pdf-sign-label="true"
+              style={{
                 borderTop: "1px solid #000000",
-                paddingTop: "2px",
-                minWidth: isCompact ? "105px" : "138px",
+                paddingTop: "1.5px",
+                paddingBottom: "1px",
+                minWidth: isCompact ? "110px" : "140px",
               }}
             >
               Principal Sign

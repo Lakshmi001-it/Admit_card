@@ -410,6 +410,7 @@ export default function DashboardApp() {
 
   // Update document title briefly so Chrome "Print / Save as PDF" suggests a clean filename
   const handlePrint = () => {
+    if (!hasPrincipalSign) return;
     const originalTitle = document.title;
     const suggestedName = buildPdfFileName(settings.examTitle).replace(/\.pdf$/i, "");
     document.title = suggestedName;
@@ -425,6 +426,7 @@ export default function DashboardApp() {
   };
 
   const handleDownloadPdf = async () => {
+    if (!hasPrincipalSign) return;
     const elements = pageRefs.current.filter((el): el is HTMLDivElement => el !== null);
     if (elements.length === 0) return;
 
@@ -449,8 +451,14 @@ export default function DashboardApp() {
   };
 
   const hasCards = filteredStudents.length > 0;
+  const hasPrincipalSign = Boolean(settings.principalSignDataUrl);
+  const canExport = hasCards && hasPrincipalSign && !isExportingPdf;
   const hasAnyData =
-    students.length > 0 || schedule.length > 0 || Boolean(settings.logoDataUrl);
+    students.length > 0 ||
+    schedule.length > 0 ||
+    Boolean(settings.logoDataUrl) ||
+    Boolean(settings.principalSignDataUrl) ||
+    Boolean(settings.classTeacherSignDataUrl);
 
   return (
     <div className="flex min-h-screen flex-col bg-[#eef2f7]">
@@ -546,8 +554,13 @@ export default function DashboardApp() {
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              disabled={!hasCards || isExportingPdf}
+              disabled={!canExport}
               onClick={handlePrint}
+              title={
+                hasCards && !hasPrincipalSign
+                  ? "Upload Principal Signature to enable printing"
+                  : undefined
+              }
               className="inline-flex items-center gap-1.5 rounded border border-white/60 bg-white/10 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-white hover:text-[#134074] disabled:cursor-not-allowed disabled:opacity-45"
             >
               <Printer className="h-3.5 w-3.5" />
@@ -556,8 +569,13 @@ export default function DashboardApp() {
 
             <button
               type="button"
-              disabled={!hasCards || isExportingPdf}
+              disabled={!canExport}
               onClick={handleDownloadPdf}
+              title={
+                hasCards && !hasPrincipalSign
+                  ? "Upload Principal Signature to enable PDF download"
+                  : undefined
+              }
               className="inline-flex items-center gap-1.5 rounded bg-[#e67e22] px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#cf6d17] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isExportingPdf ? (
@@ -641,6 +659,13 @@ export default function DashboardApp() {
                   Upload Exam Schedule to populate timetables.
                 </span>
               ) : null}
+
+              {hasCards && !hasPrincipalSign ? (
+                <span className="inline-flex items-center gap-1 font-semibold text-[#b91c1c]">
+                  <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+                  Principal Signature required to Print / Download PDF.
+                </span>
+              ) : null}
             </div>
           )}
 
@@ -705,6 +730,7 @@ export default function DashboardApp() {
               onSelectAllClasses={() => setSelectedClasses([])}
               onToggleSection={handleToggleSection}
               onSelectAllSections={() => setSelectedSections([])}
+              highlightPrincipalSignError={hasCards && !hasPrincipalSign}
             />
           </div>
 
