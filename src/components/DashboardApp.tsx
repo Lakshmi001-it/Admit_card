@@ -1,7 +1,16 @@
 "use client";
 
 import React, { useMemo, useRef, useState } from "react";
-import { AlertTriangle, FileDown, Loader2, Printer, RotateCcw } from "lucide-react";
+import {
+  AlertTriangle,
+  FileDown,
+  FileSpreadsheet,
+  GraduationCap,
+  Info,
+  Loader2,
+  Printer,
+  RotateCcw,
+} from "lucide-react";
 import FileUploadPanel from "@/components/FileUploadPanel";
 import PrintPreview from "@/components/PrintPreview";
 import SettingsPanel from "@/components/SettingsPanel";
@@ -399,7 +408,7 @@ export default function DashboardApp() {
     );
   };
 
-  // Update document title briefly so Chrome "Print / Save as PDF" uses a clean filename
+  // Update document title briefly so Chrome "Print / Save as PDF" suggests a clean filename
   const handlePrint = () => {
     const originalTitle = document.title;
     const suggestedName = buildPdfFileName(settings.examTitle).replace(/\.pdf$/i, "");
@@ -444,27 +453,81 @@ export default function DashboardApp() {
     students.length > 0 || schedule.length > 0 || Boolean(settings.logoDataUrl);
 
   return (
-    <div className="min-h-screen bg-[#f3f2ee]">
-      {/* Minimal Top Toolbar */}
-      <header className="no-print sticky top-0 z-30 border-b border-zinc-200 bg-white">
-        <div className="mx-auto flex max-w-[1520px] flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
-          <div className="flex items-baseline gap-2.5">
-            <h1 className="text-sm font-bold tracking-tight text-zinc-900 sm:text-base">
-              Admit Card Generator
-            </h1>
-            <span className="hidden text-xs text-zinc-400 sm:inline">
-              Browser-only &middot; No data stored
+    <div className="flex min-h-screen flex-col bg-[#eef2f7]">
+      {/* 1. Top Institutional Utility Bar */}
+      <div className="no-print bg-[#0d2b57] text-[11px] text-blue-100">
+        <div className="mx-auto flex max-w-[1480px] flex-wrap items-center justify-between gap-2 px-4 py-1.5 sm:px-6">
+          <div className="flex items-center gap-2 truncate">
+            <span className="font-semibold text-white">Digital solutions for Schools</span>
+          </div>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={downloadCombinedTemplate}
+              className="hidden items-center gap-1 transition hover:text-[#fbd38d] sm:inline-flex"
+            >
+              <FileSpreadsheet className="h-3 w-3" />
+              Download Sample Workbook
+            </button>
+            <span className="hidden text-blue-300 sm:inline">|</span>
+            <span className="font-medium text-[#fbd38d]">
+              {settings.examTitle || "ADMIT CARD"}
             </span>
           </div>
+        </div>
+      </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+      {/* 2. Official White Masthead Banner */}
+      <header className="no-print border-b border-[#cbd5e1] bg-white">
+        <div className="mx-auto flex max-w-[1480px] flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
+          <div className="flex items-center gap-3.5">
+            {settings.logoDataUrl ? (
+              <img
+                src={settings.logoDataUrl}
+                alt="School Crest"
+                className="h-14 w-14 shrink-0 rounded border border-[#e2e8f0] bg-white object-contain p-1 sm:h-16 sm:w-16"
+              />
+            ) : (
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded border-2 border-[#134074] bg-[#f8fafc] text-[#134074] sm:h-16 sm:w-16">
+                <GraduationCap className="h-8 w-8" />
+              </div>
+            )}
+
+            <div className="min-w-0">
+              <h1 className="font-masthead text-xl font-bold uppercase tracking-wide leading-tight text-[#0d2b57] sm:text-2xl">
+                ADMIT CARD PORTAL
+              </h1>
+              <p className="truncate text-[11px] font-medium text-[#475569] sm:text-xs">
+                Bulk Printable Examination Admit Card System
+              </p>
+            </div>
+          </div>
+
+          <div className="hidden items-center gap-2 rounded border border-[#cbd5e1] bg-[#f8fafc] px-3 py-1.5 text-right md:block">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-[#134074]">
+              Active Session
+            </div>
+            <div className="text-xs font-bold text-[#0d2b57]">
+              {settings.examTitle || "ADMIT CARD"}
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* 3. Signature Navy Navigation & Action Bar with Saffron Accent */}
+      <nav
+        className="no-print sticky top-0 z-30 border-b-[3px] border-[#e67e22] bg-[#134074] shadow-md"
+        aria-label="Portal Navigation and Actions"
+      >
+        <div className="mx-auto flex max-w-[1480px] flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
+          <div className="flex flex-wrap items-center gap-1 sm:gap-2">
             {!hasCards ? (
               <button
                 type="button"
                 onClick={handleLoadSampleData}
-                className="rounded-md border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100"
+                className="rounded px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/10"
               >
-                Load sample
+                Load Sample Data
               </button>
             ) : null}
 
@@ -472,18 +535,20 @@ export default function DashboardApp() {
               <button
                 type="button"
                 onClick={handleResetAll}
-                className="inline-flex items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700"
+                className="inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-semibold text-blue-100 transition hover:bg-white/10 hover:text-white"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
-                Reset
+                Reset All
               </button>
             ) : null}
+          </div>
 
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               disabled={!hasCards || isExportingPdf}
               onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-900 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-45"
+              className="inline-flex items-center gap-1.5 rounded border border-white/60 bg-white/10 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-white hover:text-[#134074] disabled:cursor-not-allowed disabled:opacity-45"
             >
               <Printer className="h-3.5 w-3.5" />
               Print / Save PDF
@@ -493,7 +558,7 @@ export default function DashboardApp() {
               type="button"
               disabled={!hasCards || isExportingPdf}
               onClick={handleDownloadPdf}
-              className="inline-flex items-center gap-1.5 rounded-md bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-45"
+              className="inline-flex items-center gap-1.5 rounded bg-[#e67e22] px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#cf6d17] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isExportingPdf ? (
                 <>
@@ -512,33 +577,94 @@ export default function DashboardApp() {
 
         {/* Export Progress Bar */}
         {isExportingPdf && pdfProgress ? (
-          <div className="border-t border-zinc-100 bg-zinc-50 px-4 py-1.5 sm:px-6">
-            <div className="mx-auto flex max-w-[1520px] items-center gap-3 text-[11px] text-zinc-700">
+          <div className="border-t border-white/15 bg-[#0d2b57] px-4 py-1.5 sm:px-6">
+            <div className="mx-auto flex max-w-[1480px] items-center gap-3 text-[11px] text-blue-100">
               <span>
-                Rendering sheet {pdfProgress.currentPage} of {pdfProgress.totalPages}
+                Rendering sheet {pdfProgress.currentPage} of {pdfProgress.totalPages}...
               </span>
-              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-zinc-200">
+              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/20">
                 <div
-                  className="h-full bg-zinc-900 transition-all duration-150"
+                  className="h-full bg-[#f59e0b] transition-all duration-150"
                   style={{ width: `${pdfProgress.percent}%` }}
                 />
               </div>
-              <span className="w-8 text-right font-medium">{pdfProgress.percent}%</span>
+              <span className="w-8 text-right font-bold text-white">{pdfProgress.percent}%</span>
             </div>
           </div>
         ) : null}
-      </header>
+      </nav>
 
-      {/* Workspace: Left Control Rail + Right Live A4 Preview */}
-      <main className="mx-auto max-w-[1520px] px-4 py-5 sm:px-6 print:m-0 print:max-w-none print:p-0">
+      {/* 4. NTA-style Notice / Status Strip */}
+      <div className="no-print border-b border-[#cbd5e1] bg-[#fff8ed]">
+        <div className="mx-auto flex max-w-[1480px] flex-wrap items-center gap-2.5 px-4 py-2 text-xs sm:px-6">
+          <span className="inline-flex shrink-0 items-center gap-1 rounded bg-[#c2410c] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+            <Info className="h-3 w-3" />
+            Status
+          </span>
+
+          {students.length === 0 && schedule.length === 0 ? (
+            <span className="font-medium text-[#7c2d12]">
+              Upload Student List &amp; Exam Schedule (.xlsx / .csv) or a combined workbook to generate print-ready A4 admit cards.
+            </span>
+          ) : (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[#0f172a]">
+              <span>
+                <strong>Students Loaded:</strong> {summary.totalStudents}
+                {filteredStudents.length !== students.length ? (
+                  <span className="ml-1 text-[#1d4ed8]">
+                    ({summary.filteredCount} selected)
+                  </span>
+                ) : null}
+              </span>
+              <span className="text-[#cbd5e1]">|</span>
+              <span>
+                <strong>Classes Matched:</strong> {summary.matchedClasses.length} /{" "}
+                {summary.totalClasses}
+                {summary.matchedClasses.length > 0 ? (
+                  <span className="ml-1 text-[#475569]">
+                    ({summary.matchedClasses.join(", ")})
+                  </span>
+                ) : null}
+              </span>
+
+              {summary.unmatchedClasses.length > 0 && schedule.length > 0 ? (
+                <span className="inline-flex items-center gap-1 font-semibold text-[#b45309]">
+                  <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+                  Missing schedule for Class {summary.unmatchedClasses.join(", ")} (
+                  {summary.unmatchedStudentCount} student
+                  {summary.unmatchedStudentCount === 1 ? "" : "s"})
+                </span>
+              ) : null}
+
+              {students.length > 0 && schedule.length === 0 ? (
+                <span className="font-semibold text-[#b45309]">
+                  Upload Exam Schedule to populate timetables.
+                </span>
+              ) : null}
+            </div>
+          )}
+
+          {summary.parseWarnings.length > 0 ? (
+            <div className="w-full border-t border-amber-200/80 pt-1 text-[11px] text-[#92400e]">
+              <strong>Notes:</strong> {summary.parseWarnings.slice(0, 3).join(" · ")}
+              {summary.parseWarnings.length > 3
+                ? ` (+${summary.parseWarnings.length - 3} more)`
+                : ""}
+            </div>
+          ) : null}
+        </div>
+      </div>
+
+      {/* 5. Main Institutional Two-Column Workspace */}
+      <main className="mx-auto w-full max-w-[1480px] flex-1 px-4 py-5 sm:px-6 print:m-0 print:max-w-none print:p-0">
         {pdfError ? (
-          <div className="no-print mb-4 flex items-center gap-2 rounded-md border border-red-200 bg-red-50 px-3.5 py-2 text-xs text-red-800">
+          <div className="no-print mb-4 flex items-center gap-2 rounded border border-red-200 bg-red-50 px-3.5 py-2 text-xs text-red-900">
             <AlertTriangle className="h-4 w-4 shrink-0 text-red-600" />
             <span>{pdfError}</span>
           </div>
         ) : null}
 
-        <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[360px_1fr] print:block">
+        <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[360px_1fr] print:block">
           {/* Left Control Rail */}
           <div className="no-print space-y-4">
             <FileUploadPanel
@@ -582,65 +708,8 @@ export default function DashboardApp() {
             />
           </div>
 
-          {/* Right Live Preview Canvas */}
-          <div className="min-w-0 space-y-4 print:space-y-0">
-            {/* Compact Status Summary Strip */}
-            {(students.length > 0 || schedule.length > 0) ? (
-              <div className="no-print flex flex-wrap items-center gap-x-5 gap-y-2 rounded-lg border border-zinc-200 bg-white px-4 py-2.5 text-xs">
-                <div>
-                  <span className="text-zinc-500">Students:</span>{" "}
-                  <strong className="text-zinc-900">{summary.totalStudents}</strong>
-                  {filteredStudents.length !== students.length ? (
-                    <span className="ml-1 text-zinc-500">
-                      ({summary.filteredCount} shown)
-                    </span>
-                  ) : null}
-                </div>
-
-                <div className="h-3.5 w-px bg-zinc-200" />
-
-                <div>
-                  <span className="text-zinc-500">Classes matched:</span>{" "}
-                  <strong className="text-zinc-900">
-                    {summary.matchedClasses.length} / {summary.totalClasses}
-                  </strong>
-                  {summary.matchedClasses.length > 0 ? (
-                    <span className="ml-1 text-zinc-500">
-                      ({summary.matchedClasses.join(", ")})
-                    </span>
-                  ) : null}
-                </div>
-
-                {summary.unmatchedClasses.length > 0 && schedule.length > 0 ? (
-                  <div className="flex items-center gap-1.5 rounded border border-amber-200 bg-amber-50 px-2.5 py-1 text-amber-900">
-                    <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-600" />
-                    <span>
-                      Missing schedule for Class{" "}
-                      <strong>{summary.unmatchedClasses.join(", ")}</strong> (
-                      {summary.unmatchedStudentCount} student
-                      {summary.unmatchedStudentCount === 1 ? "" : "s"})
-                    </span>
-                  </div>
-                ) : null}
-
-                {students.length > 0 && schedule.length === 0 ? (
-                  <span className="text-amber-800">
-                    Upload an Exam Schedule to fill timetables.
-                  </span>
-                ) : null}
-
-                {summary.parseWarnings.length > 0 ? (
-                  <div className="w-full border-t border-zinc-100 pt-2 text-[11px] text-amber-800">
-                    <strong>Notes:</strong>{" "}
-                    {summary.parseWarnings.slice(0, 3).join(" · ")}
-                    {summary.parseWarnings.length > 3
-                      ? ` (+${summary.parseWarnings.length - 3} more)`
-                      : ""}
-                  </div>
-                ) : null}
-              </div>
-            ) : null}
-
+          {/* Right Live A4 Preview Panel */}
+          <div className="min-w-0">
             <PrintPreview
               students={filteredStudents}
               scheduleByClass={scheduleByClass}
@@ -652,8 +721,11 @@ export default function DashboardApp() {
         </div>
       </main>
 
-      <footer className="no-print border-t border-zinc-200/80 py-3 text-center text-xs text-zinc-500">
-        &copy; {new Date().getFullYear()} LK. All rights reserved.
+      {/* 6. Official Institutional Footer */}
+      <footer className="no-print mt-4 border-t-[3px] border-[#e67e22] bg-[#0d2b57] text-blue-100">
+        <div className="mx-auto max-w-[1480px] px-4 py-3 text-center text-xs font-medium text-blue-100 sm:px-6">
+          All rights reserved to LK
+        </div>
       </footer>
     </div>
   );
