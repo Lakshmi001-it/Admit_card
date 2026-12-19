@@ -83,6 +83,14 @@ export async function exportPagesToPdf(
           `[data-pdf-page-index="${i}"]`
         );
         if (clonedTarget) {
+          // Ensure off-screen preview sheets render at origin inside html2canvas clone
+          const parentWrapper = clonedTarget.parentElement;
+          if (parentWrapper) {
+            parentWrapper.classList.remove("preview-sheet-offscreen");
+            parentWrapper.style.position = "static";
+            parentWrapper.style.left = "auto";
+            parentWrapper.style.top = "auto";
+          }
           clonedTarget.style.boxShadow = "none";
           clonedTarget.style.margin = "0";
           clonedTarget.style.borderRadius = "0";
