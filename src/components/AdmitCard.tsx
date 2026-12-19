@@ -30,19 +30,16 @@ export default function AdmitCard({ student, schedule, settings }: AdmitCardProp
   const cardHeight = isCompact ? "88mm" : "135mm";
   const maxVisibleRows = isCompact ? 8 : 11;
   const visibleSchedule = schedule.slice(0, maxVisibleRows);
-  const isDenseSchedule =
-    isCompact &&
-    (visibleSchedule.length >= 7 ||
-      (visibleSchedule.length >= 6 && (settings.showPhotoBox || instructionLines.length >= 2)));
-  const isUltraDense =
-    isCompact && visibleSchedule.length >= 6 && settings.showPhotoBox && instructionLines.length >= 2;
+  // Never compress the header or timetable just because instructions are added (up to 4 lines fill the gap above signatures)
+  const isDenseSchedule = isCompact && visibleSchedule.length >= 7;
+  const isUltraDense = isCompact && visibleSchedule.length >= 8;
 
   // Logo sized to fill the full height of the header title block cleanly
-  const logoSize = isCompact ? "60px" : "82px";
-  const headerSideCol = settings.logoDataUrl ? (isCompact ? "64px" : "88px") : "0px";
+  const logoSize = isCompact ? "54px" : "82px";
+  const headerSideCol = settings.logoDataUrl ? (isCompact ? "58px" : "88px") : "0px";
 
-  const cellPadY = isCompact ? (isUltraDense ? "1px" : isDenseSchedule ? "1.5px" : "2.5px") : "5px";
-  const tableFontSize = isCompact ? (isDenseSchedule ? "8.2px" : "8.8px") : "11px";
+  const cellPadY = isCompact ? (isUltraDense ? "1px" : isDenseSchedule ? "1.5px" : "2px") : "5px";
+  const tableFontSize = isCompact ? (isDenseSchedule ? "8.2px" : "8.6px") : "11px";
 
   return (
     <div
@@ -149,7 +146,7 @@ export default function AdmitCard({ student, schedule, settings }: AdmitCardProp
                   style={{
                     display: "flex",
                     justifyContent: "center",
-                    marginTop: isCompact ? "5px" : "7px",
+                    marginTop: isCompact ? "4px" : "7px",
                   }}
                 >
                   <span
@@ -533,13 +530,13 @@ export default function AdmitCard({ student, schedule, settings }: AdmitCardProp
             ) : null}
           </div>
 
-          {/* Optional Instructions */}
+          {/* Optional Instructions (fills space above signatures without compressing header or table) */}
           {instructionLines.length > 0 ? (
             <div
               style={{
-                padding: isCompact ? "1.5px 10px 0 10px" : "5px 14px 3px 14px",
-                fontSize: isCompact ? (instructionLines.length >= 3 ? "7px" : "7.8px") : "9.5px",
-                lineHeight: isCompact ? 1.18 : 1.4,
+                padding: isCompact ? "3px 10px 0 10px" : "6px 14px 3px 14px",
+                fontSize: isCompact ? "7.4px" : "9.5px",
+                lineHeight: isCompact ? 1.2 : 1.4,
                 color: "#111827",
               }}
             >
@@ -554,8 +551,10 @@ export default function AdmitCard({ student, schedule, settings }: AdmitCardProp
                     listStyleType: "disc",
                   }}
                 >
-                  {instructionLines.slice(0, isCompact ? 3 : 5).map((line, index) => (
-                    <li key={index}>{line}</li>
+                  {instructionLines.slice(0, isCompact ? 4 : 6).map((line, index) => (
+                    <li key={index} style={{ margin: 0, padding: 0 }}>
+                      {line}
+                    </li>
                   ))}
                 </ul>
               )}
@@ -563,13 +562,13 @@ export default function AdmitCard({ student, schedule, settings }: AdmitCardProp
           ) : null}
         </div>
 
-        {/* Footer Signatures */}
+        {/* Footer Signatures (sits ~1 line below 4 instructions; anchored neatly at bottom when fewer) */}
         <div
           style={{
             display: "flex",
             alignItems: "flex-end",
             justifyContent: "space-between",
-            padding: isCompact ? "2px 18px 6px 18px" : "8px 28px 10px 28px",
+            padding: isCompact ? "5px 18px 5px 18px" : "10px 28px 10px 28px",
             fontSize: isCompact ? "9px" : "11.5px",
             lineHeight: 1.2,
             fontWeight: 700,
@@ -580,7 +579,7 @@ export default function AdmitCard({ student, schedule, settings }: AdmitCardProp
           <div style={{ textAlign: "center" }}>
             <div
               style={{
-                height: isCompact ? "24px" : "36px",
+                height: isCompact ? "22px" : "36px",
                 minWidth: isCompact ? "110px" : "140px",
                 display: "flex",
                 alignItems: "flex-end",
@@ -593,7 +592,7 @@ export default function AdmitCard({ student, schedule, settings }: AdmitCardProp
                   src={settings.classTeacherSignDataUrl}
                   alt="Class Teacher Signature"
                   style={{
-                    maxHeight: isCompact ? "24px" : "36px",
+                    maxHeight: isCompact ? "22px" : "36px",
                     maxWidth: isCompact ? "104px" : "134px",
                     objectFit: "contain",
                     display: "block",
@@ -617,7 +616,7 @@ export default function AdmitCard({ student, schedule, settings }: AdmitCardProp
           <div style={{ textAlign: "center" }}>
             <div
               style={{
-                height: isCompact ? "24px" : "36px",
+                height: isCompact ? "22px" : "36px",
                 minWidth: isCompact ? "110px" : "140px",
                 display: "flex",
                 alignItems: "flex-end",
@@ -630,7 +629,7 @@ export default function AdmitCard({ student, schedule, settings }: AdmitCardProp
                   src={settings.principalSignDataUrl}
                   alt="Principal Signature"
                   style={{
-                    maxHeight: isCompact ? "24px" : "36px",
+                    maxHeight: isCompact ? "22px" : "36px",
                     maxWidth: isCompact ? "104px" : "134px",
                     objectFit: "contain",
                     display: "block",

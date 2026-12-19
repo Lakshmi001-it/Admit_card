@@ -362,12 +362,15 @@ export default function SettingsPanel({
             </div>
             <textarea
               id="instructions"
-              rows={2}
+              rows={3}
               value={settings.instructions}
               onChange={(e) => onChange({ instructions: e.target.value })}
               className="w-full rounded border border-[#cbd5e1] bg-white px-2.5 py-1.5 text-sm text-slate-900 focus:border-[#134074] focus:outline-none focus:ring-1 focus:ring-[#134074] sm:text-xs"
               placeholder="One line per instruction (hidden if blank)..."
             />
+            <p className="mt-1 text-[11px] text-slate-500">
+              Up to {settings.cardsPerPage === 3 ? "4" : "6"} lines shown on {settings.cardsPerPage} cards/page.
+            </p>
           </div>
         </div>
       </section>
