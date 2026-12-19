@@ -69,12 +69,17 @@ export async function exportPagesToPdf(
           .a4-page table.timetable-table td,
           .a4-page table.timetable-table th {
             vertical-align: middle !important;
-            padding-top: 0px !important;
-            padding-bottom: 6px !important;
+            padding-top: 1px !important;
+            padding-bottom: 5px !important;
+          }
+          .a4-page [data-pdf-address="true"] {
+            padding-bottom: 4px !important;
+            line-height: 1.4 !important;
           }
           .a4-page [data-pdf-badge="true"] {
-            padding-top: 0px !important;
-            padding-bottom: 6px !important;
+            margin-top: 2px !important;
+            padding-top: 1px !important;
+            padding-bottom: 5px !important;
           }
           .a4-page [data-pdf-sign-label="true"] {
             padding-top: 0px !important;
@@ -101,7 +106,7 @@ export async function exportPagesToPdf(
           clonedTarget.style.border = "none";
           clonedTarget.style.width = "210mm";
           clonedTarget.style.minHeight = "297mm";
-          clonedTarget.style.padding = "6mm";
+          clonedTarget.style.padding = "7mm 8mm";
         }
       },
     });
