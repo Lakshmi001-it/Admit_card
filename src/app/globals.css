@@ -8,8 +8,13 @@
 
 html,
 body {
-  background-color: #f3f2ee;
-  color: #18181b;
+  background-color: #eef2f7;
+  color: #1e293b;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.font-masthead {
+  font-family: Georgia, Cambria, "Times New Roman", Times, serif;
 }
 
 /* Exact A4 sheet representation for on-screen preview and PDF export */
@@ -37,6 +42,15 @@ body {
   border-top: 1px dashed #9ca3af;
 }
 
+/* Keep non-active preview sheets mounted off-screen so html2canvas & print capture ALL pages */
+.preview-sheet-offscreen {
+  position: fixed !important;
+  left: -10000px !important;
+  top: 0 !important;
+  pointer-events: none !important;
+  z-index: -1 !important;
+}
+
 /* Print-specific strict A4 layout */
 @page {
   size: A4 portrait;
@@ -44,6 +58,13 @@ body {
 }
 
 @media print {
+  .preview-sheet-offscreen {
+    position: static !important;
+    left: auto !important;
+    top: auto !important;
+    pointer-events: auto !important;
+    z-index: auto !important;
+  }
   html,
   body {
     width: auto !important;
@@ -114,10 +135,10 @@ body {
 }
 
 .desk-scroll::-webkit-scrollbar-thumb {
-  background: #c7c5be;
-  border-radius: 4px;
+  background: #9fb0c4;
+  border-radius: 3px;
 }
 
 .desk-scroll::-webkit-scrollbar-thumb:hover {
-  background: #9f9c94;
+  background: #7187a3;
 }
