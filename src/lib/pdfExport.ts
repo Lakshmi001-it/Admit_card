@@ -1,0 +1,127 @@
+export interface PdfExportProgress {
+  currentPage: number;
+  totalPages: number;
+  percent: number;
+}
+
+export function buildPdfFileName(examTitle: string): string {
+  const cleaned = examTitle
+    .replace(/admit\s*card\s*[-–—:]?\s*/i, "")
+    .replace(/[^a-zA-Z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "");
+
+  return cleaned ? `Admit_Cards_${cleaned}.pdf` : "Admit_Cards.pdf";
+}
+
+export async function exportPagesToPdf(
+  pageElements: HTMLElement[],
+  examTitle: string,
+  onProgress?: (progress: PdfExportProgress) => void
+): Promise<void> {
+  if (pageElements.length === 0) return;
+
+  const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
+    import("html2canvas"),
+    import("jspdf"),
+  ]);
+
+  // A4 portrait dimensions in millimeters
+  const pageWidthMm = 210;
+  const pageHeightMm = 297;
+  const marginMm = 0; // Page elements already include exact 8mm print padding
+
+  const pdf = new jsPDF({
+    orientation: "portrait",
+    unit: "mm",
+    format: "a4",
+    compress: true,
+  });
+
+  const totalPages = pageElements.length;
+
+  for (let i = 0; i < totalPages; i++) {
+    const el = pageElements[i];
+
+    onProgress?.({
+      currentPage: i + 1,
+      totalPages,
+      percent: Math.round((i / totalPages) * 100),
+    });
+
+    // Yield briefly to keep UI progress bar responsive on large batches
+    await new Promise((resolve) => setTimeout(resolve, 16));
+
+    const canvas = await html2canvas(el, {
+      scale: 2,
+      useCORS: true,
+      allowTaint: true,
+      backgroundColor: "#ffffff",
+      logging: false,
+      width: el.scrollWidth,
+      height: el.scrollHeight,
+      windowWidth: el.scrollWidth,
+      windowHeight: el.scrollHeight,
+      onclone: (clonedDoc) => {
+        // Compensate for html2canvas v1.4.1 text baseline shift inside bordered table cells and badges
+        const fixStyle = clonedDoc.createElement("style");
+        fixStyle.textContent = `
+          img { display: inline-block !important; }
+          .a4-page table.timetable-table td,
+          .a4-page table.timetable-table th {
+            vertical-align: middle !important;
+            padding-top: 0px !important;
+            padding-bottom: 6px !important;
+          }
+          .a4-page [data-pdf-badge="true"] {
+            padding-top: 0px !important;
+            padding-bottom: 6px !important;
+          }
+        `;
+        clonedDoc.head.appendChild(fixStyle);
+
+        const clonedTarget = clonedDoc.querySelector<HTMLElement>(
+          `[data-pdf-page-index="${i}"]`
+        );
+        if (clonedTarget) {
+          clonedTarget.style.boxShadow = "none";
+          clonedTarget.style.margin = "0";
+          clonedTarget.style.borderRadius = "0";
+          clonedTarget.style.border = "none";
+          clonedTarget.style.width = "210mm";
+          clonedTarget.style.minHeight = "297mm";
+          clonedTarget.style.padding = "6mm";
+        }
+      },
+    });
+
+    const imgData = canvas.toDataURL("image/jpeg", 0.94);
+
+    if (i > 0) {
+      pdf.addPage("a4", "portrait");
+    }
+
+    const availableWidth = pageWidthMm - marginMm * 2;
+    const availableHeight = pageHeightMm - marginMm * 2;
+    const imgRatio = canvas.width / canvas.height;
+    let renderWidth = availableWidth;
+    let renderHeight = renderWidth / imgRatio;
+
+    if (renderHeight > availableHeight) {
+      renderHeight = availableHeight;
+      renderWidth = renderHeight * imgRatio;
+    }
+
+    const offsetX = marginMm + (availableWidth - renderWidth) / 2;
+    const offsetY = marginMm;
+
+    pdf.addImage(imgData, "JPEG", offsetX, offsetY, renderWidth, renderHeight, undefined, "FAST");
+
+    onProgress?.({
+      currentPage: i + 1,
+      totalPages,
+      percent: Math.round(((i + 1) / totalPages) * 100),
+    });
+  }
+
+  pdf.save(buildPdfFileName(examTitle));
+}

@@ -1,0 +1,586 @@
+"use client";
+
+import React from "react";
+import type { ScheduleEntry, SchoolSettings, StudentRecord } from "@/types/admitCard";
+
+interface AdmitCardProps {
+  student: StudentRecord;
+  schedule: ScheduleEntry[];
+  settings: SchoolSettings;
+}
+
+function formatSectionDisplay(section: string): string {
+  const trimmed = section.trim();
+  if (trimmed.length > 0 && trimmed.length <= 2) {
+    return trimmed.toUpperCase();
+  }
+  return trimmed;
+}
+
+export default function AdmitCard({ student, schedule, settings }: AdmitCardProps) {
+  const isCompact = settings.cardsPerPage === 3;
+  const instructionLines = settings.instructions
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  // Safe heights with generous margin inside A4 (297mm - 12mm = 285mm printable):
+  // 3 cards: 3 * 86mm + 2 * 4mm = 266mm (19mm safety margin on A4; even fits US Letter!)
+  // 2 cards: 2 * 132mm + 7mm = 271mm (14mm safety margin on A4)
+  const cardHeight = isCompact ? "86mm" : "132mm";
+  const maxVisibleRows = isCompact ? 8 : 11;
+  const visibleSchedule = schedule.slice(0, maxVisibleRows);
+  const isDenseSchedule =
+    isCompact && (visibleSchedule.length >= 7 || (visibleSchedule.length >= 6 && settings.showPhotoBox));
+
+  // Logo sized to fill the full height of the header title block cleanly
+  const logoSize = isCompact ? "58px" : "80px";
+  const headerSideCol = settings.logoDataUrl ? (isCompact ? "62px" : "86px") : "0px";
+
+  const cellPadY = isCompact ? (isDenseSchedule ? "2px" : "3px") : "5px";
+  const tableFontSize = isCompact ? (isDenseSchedule ? "8.2px" : "8.8px") : "11px";
+
+  return (
+    <div
+      className="admit-card-wrapper w-full"
+      style={{
+        height: cardHeight,
+        boxSizing: "border-box",
+        backgroundColor: "#ffffff",
+        color: "#000000",
+        fontFamily: 'Arial, Helvetica, "Liberation Sans", sans-serif',
+      }}
+    >
+      <div
+        className="flex h-full flex-col justify-between"
+        style={{
+          border: "1.5px solid #000000",
+          backgroundColor: "#ffffff",
+          boxSizing: "border-box",
+          overflow: "hidden",
+        }}
+      >
+        {/* Top Block: Header + Student Details + Timetable + Optional Instructions */}
+        <div>
+          {/* Card Header */}
+          <div
+            style={{
+              borderBottom: "1px solid #000000",
+              padding: isCompact ? "3px 8px" : "6px 12px",
+              backgroundColor: "#ffffff",
+            }}
+          >
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: settings.logoDataUrl
+                  ? `${headerSideCol} 1fr ${headerSideCol}`
+                  : "1fr",
+                alignItems: "center",
+                columnGap: settings.logoDataUrl ? (isCompact ? "6px" : "10px") : "0px",
+              }}
+            >
+              {/* Left: School Crest Logo sized to fit title block */}
+              {settings.logoDataUrl ? (
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "flex-start",
+                    height: logoSize,
+                  }}
+                >
+                  <img
+                    src={settings.logoDataUrl}
+                    alt="School Crest"
+                    style={{
+                      width: logoSize,
+                      height: logoSize,
+                      objectFit: "contain",
+                      display: "block",
+                    }}
+                  />
+                </div>
+              ) : null}
+
+              {/* Center: School Identity & Exam Title */}
+              <div style={{ textAlign: "center" }}>
+                <div
+                  style={{
+                    fontSize: isCompact ? "13.5px" : "17.5px",
+                    fontWeight: 700,
+                    letterSpacing: "0.02em",
+                    lineHeight: 1.15,
+                    textTransform: "uppercase",
+                    color: "#000000",
+                  }}
+                >
+                  {settings.schoolName || "School Name"}
+                </div>
+                {settings.affiliationLine ? (
+                  <div
+                    style={{
+                      fontSize: isCompact ? "8.5px" : "10.5px",
+                      lineHeight: 1.25,
+                      color: "#111827",
+                      marginTop: "1px",
+                    }}
+                  >
+                    {settings.affiliationLine}
+                  </div>
+                ) : null}
+                {settings.campusAddress ? (
+                  <div
+                    style={{
+                      fontSize: isCompact ? "8.5px" : "10.5px",
+                      lineHeight: 1.25,
+                      color: "#1f2937",
+                    }}
+                  >
+                    {settings.campusAddress}
+                  </div>
+                ) : null}
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "center",
+                    marginTop: isCompact ? "3.5px" : "6px",
+                  }}
+                >
+                  <span
+                    data-pdf-badge="true"
+                    style={{
+                      display: "inline-block",
+                      fontSize: isCompact ? "9px" : "11.5px",
+                      fontWeight: 700,
+                      letterSpacing: "0.04em",
+                      lineHeight: 1.35,
+                      textTransform: "uppercase",
+                      padding: isCompact ? "2px 12px 3px 12px" : "3px 16px 4px 16px",
+                      border: "1px solid #000000",
+                      backgroundColor: "#f0f0f0",
+                      color: "#000000",
+                      verticalAlign: "middle",
+                    }}
+                  >
+                    {settings.examTitle || "ADMIT CARD"}
+                  </span>
+                </div>
+              </div>
+
+              {/* Right spacer to keep text strictly centered when logo is present */}
+              {settings.logoDataUrl ? <div aria-hidden="true" /> : null}
+            </div>
+          </div>
+
+          {/* Student Details Grid + Optional Passport Photo Box */}
+          <div
+            style={{
+              borderBottom: "1px solid #000000",
+              padding: isCompact ? "3.5px 10px" : "7px 14px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: isCompact ? "10px" : "14px",
+            }}
+          >
+            <table
+              style={{
+                width: "100%",
+                borderCollapse: "collapse",
+                fontSize: isCompact ? "10px" : "12px",
+                lineHeight: 1.3,
+              }}
+            >
+              <tbody>
+                <tr>
+                  <td
+                    style={{
+                      width: isCompact ? "72px" : "88px",
+                      fontWeight: 600,
+                      color: "#111827",
+                      padding: isCompact ? "0.5px 0" : "2px 0",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    Student Name
+                  </td>
+                  <td
+                    style={{
+                      width: "10px",
+                      fontWeight: 600,
+                      textAlign: "center",
+                      padding: isCompact ? "0.5px 2px" : "2px 2px",
+                    }}
+                  >
+                    :
+                  </td>
+                  <td
+                    style={{
+                      fontWeight: 700,
+                      color: "#000000",
+                      padding: isCompact ? "0.5px 8px 0.5px 2px" : "2px 12px 2px 2px",
+                    }}
+                  >
+                    {student.studentName}
+                  </td>
+                  <td
+                    style={{
+                      width: isCompact ? "44px" : "52px",
+                      fontWeight: 600,
+                      color: "#111827",
+                      padding: isCompact ? "0.5px 0" : "2px 0",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    Roll No
+                  </td>
+                  <td
+                    style={{
+                      width: "10px",
+                      fontWeight: 600,
+                      textAlign: "center",
+                      padding: isCompact ? "0.5px 2px" : "2px 2px",
+                    }}
+                  >
+                    :
+                  </td>
+                  <td
+                    style={{
+                      width: isCompact ? "70px" : "96px",
+                      fontWeight: 700,
+                      color: "#000000",
+                      padding: isCompact ? "0.5px 0 0.5px 2px" : "2px 0 2px 2px",
+                    }}
+                  >
+                    {student.rollNo}
+                  </td>
+                </tr>
+                <tr>
+                  <td
+                    style={{
+                      fontWeight: 600,
+                      color: "#111827",
+                      padding: isCompact ? "0.5px 0" : "2px 0",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    Class
+                  </td>
+                  <td
+                    style={{
+                      fontWeight: 600,
+                      textAlign: "center",
+                      padding: isCompact ? "0.5px 2px" : "2px 2px",
+                    }}
+                  >
+                    :
+                  </td>
+                  <td
+                    style={{
+                      fontWeight: 700,
+                      color: "#000000",
+                      padding: isCompact ? "0.5px 8px 0.5px 2px" : "2px 12px 2px 2px",
+                    }}
+                  >
+                    {student.className}
+                  </td>
+                  <td
+                    style={{
+                      fontWeight: 600,
+                      color: "#111827",
+                      padding: isCompact ? "0.5px 0" : "2px 0",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    Section
+                  </td>
+                  <td
+                    style={{
+                      fontWeight: 600,
+                      textAlign: "center",
+                      padding: isCompact ? "0.5px 2px" : "2px 2px",
+                    }}
+                  >
+                    :
+                  </td>
+                  <td
+                    style={{
+                      fontWeight: 700,
+                      color: "#000000",
+                      padding: isCompact ? "0.5px 0 0.5px 2px" : "2px 0 2px 2px",
+                    }}
+                  >
+                    {formatSectionDisplay(student.section)}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            {settings.showPhotoBox ? (
+              <div
+                style={{
+                  width: isCompact ? "14.5mm" : "24mm",
+                  height: isCompact ? "14.5mm" : "27mm",
+                  flexShrink: 0,
+                  border: "1px dashed #374151",
+                  backgroundColor: "#fafafa",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  textAlign: "center",
+                  fontSize: isCompact ? "6px" : "8px",
+                  lineHeight: 1.2,
+                  color: "#4b5563",
+                  padding: "2px",
+                  boxSizing: "border-box",
+                }}
+              >
+                Affix Passport Size Photo
+              </div>
+            ) : null}
+          </div>
+
+          {/* Exam Timetable Table */}
+          <div style={{ padding: isCompact ? "3.5px 8px 2px 8px" : "8px 12px 4px 12px" }}>
+            <table
+              className="timetable-table"
+              style={{
+                width: "100%",
+                borderCollapse: "collapse",
+                border: "1px solid #000000",
+                fontSize: tableFontSize,
+                lineHeight: 1.35,
+              }}
+            >
+              <thead>
+                <tr style={{ backgroundColor: "#ececec" }}>
+                  <th
+                    style={{
+                      border: "1px solid #000000",
+                      padding: `${isCompact ? "2.5px" : "4.5px"} 4px ${isCompact ? "3px" : "5px"} 4px`,
+                      width: "15%",
+                      textAlign: "center",
+                      verticalAlign: "middle",
+                      fontWeight: 700,
+                      color: "#000000",
+                    }}
+                  >
+                    Date
+                  </th>
+                  <th
+                    style={{
+                      border: "1px solid #000000",
+                      padding: `${isCompact ? "2.5px" : "4.5px"} 4px ${isCompact ? "3px" : "5px"} 4px`,
+                      width: "15%",
+                      textAlign: "center",
+                      verticalAlign: "middle",
+                      fontWeight: 700,
+                      color: "#000000",
+                    }}
+                  >
+                    Day
+                  </th>
+                  <th
+                    style={{
+                      border: "1px solid #000000",
+                      padding: `${isCompact ? "2.5px" : "4.5px"} 6px ${isCompact ? "3px" : "5px"} 6px`,
+                      width: "27%",
+                      textAlign: "left",
+                      verticalAlign: "middle",
+                      fontWeight: 700,
+                      color: "#000000",
+                    }}
+                  >
+                    Subject
+                  </th>
+                  <th
+                    style={{
+                      border: "1px solid #000000",
+                      padding: `${isCompact ? "2.5px" : "4.5px"} 4px ${isCompact ? "3px" : "5px"} 4px`,
+                      width: "23%",
+                      textAlign: "center",
+                      verticalAlign: "middle",
+                      fontWeight: 700,
+                      color: "#000000",
+                    }}
+                  >
+                    Time
+                  </th>
+                  <th
+                    style={{
+                      border: "1px solid #000000",
+                      padding: `${isCompact ? "2.5px" : "4.5px"} 4px ${isCompact ? "3px" : "5px"} 4px`,
+                      width: "20%",
+                      textAlign: "center",
+                      verticalAlign: "middle",
+                      fontWeight: 700,
+                      color: "#000000",
+                    }}
+                  >
+                    Invigilator Signature
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {visibleSchedule.length > 0 ? (
+                  visibleSchedule.map((row) => (
+                    <tr key={row.id}>
+                      <td
+                        style={{
+                          border: "1px solid #000000",
+                          padding: `${cellPadY} 3px`,
+                          textAlign: "center",
+                          verticalAlign: "middle",
+                          whiteSpace: "nowrap",
+                        }}
+                      >
+                        {row.displayDate}
+                      </td>
+                      <td
+                        style={{
+                          border: "1px solid #000000",
+                          padding: `${cellPadY} 3px`,
+                          textAlign: "center",
+                          verticalAlign: "middle",
+                          whiteSpace: "nowrap",
+                        }}
+                      >
+                        {row.day}
+                      </td>
+                      <td
+                        style={{
+                          border: "1px solid #000000",
+                          padding: `${cellPadY} 6px`,
+                          textAlign: "left",
+                          verticalAlign: "middle",
+                          fontWeight: 600,
+                        }}
+                      >
+                        {row.subject}
+                      </td>
+                      <td
+                        style={{
+                          border: "1px solid #000000",
+                          padding: `${cellPadY} 3px`,
+                          textAlign: "center",
+                          verticalAlign: "middle",
+                          whiteSpace: "nowrap",
+                        }}
+                      >
+                        {row.time}
+                      </td>
+                      <td
+                        style={{
+                          border: "1px solid #000000",
+                          padding: `${cellPadY} 4px`,
+                          verticalAlign: "middle",
+                        }}
+                      >
+                        &nbsp;
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td
+                      colSpan={5}
+                      style={{
+                        border: "1px solid #000000",
+                        padding: isCompact ? "10px 6px" : "18px 8px",
+                        textAlign: "center",
+                        color: "#78350f",
+                        backgroundColor: "#fffbeb",
+                        fontStyle: "italic",
+                      }}
+                    >
+                      No exam schedule rows found for Class &ldquo;{student.className}&rdquo;.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+
+            {schedule.length > maxVisibleRows ? (
+              <div
+                style={{
+                  fontSize: "7px",
+                  color: "#4b5563",
+                  marginTop: "1px",
+                  textAlign: "right",
+                }}
+              >
+                Showing first {maxVisibleRows} of {schedule.length} exams (use 2 cards/page for more rows)
+              </div>
+            ) : null}
+          </div>
+
+          {/* Optional Instructions */}
+          {instructionLines.length > 0 ? (
+            <div
+              style={{
+                padding: isCompact ? "2px 10px 1px 10px" : "5px 14px 3px 14px",
+                fontSize: isCompact ? (instructionLines.length >= 3 ? "7.2px" : "8px") : "9.5px",
+                lineHeight: isCompact ? 1.25 : 1.4,
+                color: "#111827",
+              }}
+            >
+              <span style={{ fontWeight: 700, color: "#000000" }}>Instructions:</span>{" "}
+              {instructionLines.length === 1 ? (
+                <span>{instructionLines[0]}</span>
+              ) : (
+                <ul
+                  style={{
+                    margin: "1px 0 0 0",
+                    paddingLeft: "14px",
+                    listStyleType: "disc",
+                  }}
+                >
+                  {instructionLines.slice(0, isCompact ? 3 : 5).map((line, index) => (
+                    <li key={index}>{line}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ) : null}
+        </div>
+
+        {/* Footer Signatures */}
+        <div
+          style={{
+            display: "flex",
+            alignItems: "flex-end",
+            justifyContent: "space-between",
+            padding: isCompact ? "6px 18px 4px 18px" : "12px 28px 10px 28px",
+            fontSize: isCompact ? "9px" : "11.5px",
+            fontWeight: 700,
+            color: "#000000",
+          }}
+        >
+          <div style={{ textAlign: "center" }}>
+            <div
+              style={{
+                borderTop: "1px solid #000000",
+                paddingTop: "2px",
+                minWidth: isCompact ? "105px" : "138px",
+              }}
+            >
+              Class Teacher Sign
+            </div>
+          </div>
+          <div style={{ textAlign: "center" }}>
+            <div
+              style={{
+                borderTop: "1px solid #000000",
+                paddingTop: "2px",
+                minWidth: isCompact ? "105px" : "138px",
+              }}
+            >
+              Principal Sign
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
