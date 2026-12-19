@@ -24,22 +24,24 @@ export default function AdmitCard({ student, schedule, settings }: AdmitCardProp
     .map((line) => line.trim())
     .filter(Boolean);
 
-  // Safe heights with generous margin inside A4 (297mm - 12mm = 285mm printable):
-  // 3 cards: 3 * 88mm + 2 * 4mm = 272mm (13mm safety margin on A4)
-  // 2 cards: 2 * 132mm + 7mm = 271mm (14mm safety margin on A4)
-  const cardHeight = isCompact ? "88mm" : "132mm";
+  // Safe heights with baked-in A4 padding (7mm top/bottom, 8mm left/right inside 210mm x 297mm):
+  // 3 cards: 7 + 88 + 7 + 88 + 7 + 88 + 7 = 292mm (5mm safety margin inside A4)
+  // 2 cards: 7 + 135 + 9 + 135 + 7 = 293mm (4mm safety margin inside A4)
+  const cardHeight = isCompact ? "88mm" : "135mm";
   const maxVisibleRows = isCompact ? 8 : 11;
   const visibleSchedule = schedule.slice(0, maxVisibleRows);
   const isDenseSchedule =
     isCompact &&
     (visibleSchedule.length >= 7 ||
       (visibleSchedule.length >= 6 && (settings.showPhotoBox || instructionLines.length >= 2)));
+  const isUltraDense =
+    isCompact && visibleSchedule.length >= 6 && settings.showPhotoBox && instructionLines.length >= 2;
 
   // Logo sized to fill the full height of the header title block cleanly
-  const logoSize = isCompact ? "56px" : "80px";
-  const headerSideCol = settings.logoDataUrl ? (isCompact ? "60px" : "86px") : "0px";
+  const logoSize = isCompact ? "60px" : "82px";
+  const headerSideCol = settings.logoDataUrl ? (isCompact ? "64px" : "88px") : "0px";
 
-  const cellPadY = isCompact ? (isDenseSchedule ? "1.5px" : "2.5px") : "5px";
+  const cellPadY = isCompact ? (isUltraDense ? "1px" : isDenseSchedule ? "1.5px" : "2.5px") : "5px";
   const tableFontSize = isCompact ? (isDenseSchedule ? "8.2px" : "8.8px") : "11px";
 
   return (
@@ -122,7 +124,7 @@ export default function AdmitCard({ student, schedule, settings }: AdmitCardProp
                   <div
                     style={{
                       fontSize: isCompact ? "8.5px" : "10.5px",
-                      lineHeight: 1.25,
+                      lineHeight: 1.35,
                       color: "#111827",
                       marginTop: "1px",
                     }}
@@ -132,10 +134,12 @@ export default function AdmitCard({ student, schedule, settings }: AdmitCardProp
                 ) : null}
                 {settings.campusAddress ? (
                   <div
+                    data-pdf-address="true"
                     style={{
                       fontSize: isCompact ? "8.5px" : "10.5px",
-                      lineHeight: 1.25,
+                      lineHeight: 1.35,
                       color: "#1f2937",
+                      paddingBottom: "2px",
                     }}
                   >
                     {settings.campusAddress}
@@ -145,7 +149,7 @@ export default function AdmitCard({ student, schedule, settings }: AdmitCardProp
                   style={{
                     display: "flex",
                     justifyContent: "center",
-                    marginTop: isCompact ? "3.5px" : "6px",
+                    marginTop: isCompact ? "5px" : "7px",
                   }}
                 >
                   <span
@@ -155,9 +159,9 @@ export default function AdmitCard({ student, schedule, settings }: AdmitCardProp
                       fontSize: isCompact ? "9px" : "11.5px",
                       fontWeight: 700,
                       letterSpacing: "0.04em",
-                      lineHeight: 1.35,
+                      lineHeight: 1.3,
                       textTransform: "uppercase",
-                      padding: isCompact ? "2px 12px 3px 12px" : "3px 16px 4px 16px",
+                      padding: isCompact ? "2px 12px 2.5px 12px" : "3px 16px 3.5px 16px",
                       border: "1px solid #000000",
                       backgroundColor: "#f0f0f0",
                       color: "#000000",
@@ -342,14 +346,16 @@ export default function AdmitCard({ student, schedule, settings }: AdmitCardProp
             ) : null}
           </div>
 
-          {/* Exam Timetable Table */}
+          {/* Exam Timetable Table (border-separate for razor-uniform grid lines in print & html2canvas) */}
           <div style={{ padding: isCompact ? "3.5px 8px 2px 8px" : "8px 12px 4px 12px" }}>
             <table
               className="timetable-table"
               style={{
                 width: "100%",
-                borderCollapse: "collapse",
-                border: "1px solid #000000",
+                borderCollapse: "separate",
+                borderSpacing: 0,
+                borderTop: "1px solid #000000",
+                borderLeft: "1px solid #000000",
                 fontSize: tableFontSize,
                 lineHeight: 1.35,
               }}
@@ -358,7 +364,8 @@ export default function AdmitCard({ student, schedule, settings }: AdmitCardProp
                 <tr style={{ backgroundColor: "#ececec" }}>
                   <th
                     style={{
-                      border: "1px solid #000000",
+                      borderRight: "1px solid #000000",
+                      borderBottom: "1px solid #000000",
                       padding: `${isCompact ? "2.5px" : "4.5px"} 4px ${isCompact ? "3px" : "5px"} 4px`,
                       width: "15%",
                       textAlign: "center",
@@ -371,7 +378,8 @@ export default function AdmitCard({ student, schedule, settings }: AdmitCardProp
                   </th>
                   <th
                     style={{
-                      border: "1px solid #000000",
+                      borderRight: "1px solid #000000",
+                      borderBottom: "1px solid #000000",
                       padding: `${isCompact ? "2.5px" : "4.5px"} 4px ${isCompact ? "3px" : "5px"} 4px`,
                       width: "15%",
                       textAlign: "center",
@@ -384,7 +392,8 @@ export default function AdmitCard({ student, schedule, settings }: AdmitCardProp
                   </th>
                   <th
                     style={{
-                      border: "1px solid #000000",
+                      borderRight: "1px solid #000000",
+                      borderBottom: "1px solid #000000",
                       padding: `${isCompact ? "2.5px" : "4.5px"} 6px ${isCompact ? "3px" : "5px"} 6px`,
                       width: "27%",
                       textAlign: "left",
@@ -397,7 +406,8 @@ export default function AdmitCard({ student, schedule, settings }: AdmitCardProp
                   </th>
                   <th
                     style={{
-                      border: "1px solid #000000",
+                      borderRight: "1px solid #000000",
+                      borderBottom: "1px solid #000000",
                       padding: `${isCompact ? "2.5px" : "4.5px"} 4px ${isCompact ? "3px" : "5px"} 4px`,
                       width: "23%",
                       textAlign: "center",
@@ -410,7 +420,8 @@ export default function AdmitCard({ student, schedule, settings }: AdmitCardProp
                   </th>
                   <th
                     style={{
-                      border: "1px solid #000000",
+                      borderRight: "1px solid #000000",
+                      borderBottom: "1px solid #000000",
                       padding: `${isCompact ? "2.5px" : "4.5px"} 4px ${isCompact ? "3px" : "5px"} 4px`,
                       width: "20%",
                       textAlign: "center",
@@ -429,7 +440,8 @@ export default function AdmitCard({ student, schedule, settings }: AdmitCardProp
                     <tr key={row.id}>
                       <td
                         style={{
-                          border: "1px solid #000000",
+                          borderRight: "1px solid #000000",
+                          borderBottom: "1px solid #000000",
                           padding: `${cellPadY} 3px`,
                           textAlign: "center",
                           verticalAlign: "middle",
@@ -440,7 +452,8 @@ export default function AdmitCard({ student, schedule, settings }: AdmitCardProp
                       </td>
                       <td
                         style={{
-                          border: "1px solid #000000",
+                          borderRight: "1px solid #000000",
+                          borderBottom: "1px solid #000000",
                           padding: `${cellPadY} 3px`,
                           textAlign: "center",
                           verticalAlign: "middle",
@@ -451,7 +464,8 @@ export default function AdmitCard({ student, schedule, settings }: AdmitCardProp
                       </td>
                       <td
                         style={{
-                          border: "1px solid #000000",
+                          borderRight: "1px solid #000000",
+                          borderBottom: "1px solid #000000",
                           padding: `${cellPadY} 6px`,
                           textAlign: "left",
                           verticalAlign: "middle",
@@ -462,7 +476,8 @@ export default function AdmitCard({ student, schedule, settings }: AdmitCardProp
                       </td>
                       <td
                         style={{
-                          border: "1px solid #000000",
+                          borderRight: "1px solid #000000",
+                          borderBottom: "1px solid #000000",
                           padding: `${cellPadY} 3px`,
                           textAlign: "center",
                           verticalAlign: "middle",
@@ -473,7 +488,8 @@ export default function AdmitCard({ student, schedule, settings }: AdmitCardProp
                       </td>
                       <td
                         style={{
-                          border: "1px solid #000000",
+                          borderRight: "1px solid #000000",
+                          borderBottom: "1px solid #000000",
                           padding: `${cellPadY} 4px`,
                           verticalAlign: "middle",
                         }}
@@ -487,7 +503,8 @@ export default function AdmitCard({ student, schedule, settings }: AdmitCardProp
                     <td
                       colSpan={5}
                       style={{
-                        border: "1px solid #000000",
+                        borderRight: "1px solid #000000",
+                        borderBottom: "1px solid #000000",
                         padding: isCompact ? "10px 6px" : "18px 8px",
                         textAlign: "center",
                         color: "#78350f",

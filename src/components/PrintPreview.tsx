@@ -211,7 +211,7 @@ export default function PrintPreview({
                                 <div
                                   aria-hidden="true"
                                   className="cut-guide"
-                                  style={{ height: perPage === 3 ? "4mm" : "7mm" }}
+                                  style={{ height: perPage === 3 ? "7mm" : "9mm" }}
                                 >
                                   <div className="cut-guide-line" />
                                 </div>
