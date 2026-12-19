@@ -29,6 +29,10 @@ export interface SchoolSettings {
   instructions: string;
   logoDataUrl: string | null;
   logoFileName: string | null;
+  principalSignDataUrl: string | null;
+  principalSignFileName: string | null;
+  classTeacherSignDataUrl: string | null;
+  classTeacherSignFileName: string | null;
   showPhotoBox: boolean;
   cardsPerPage: 2 | 3;
 }
@@ -64,6 +68,10 @@ export const DEFAULT_SCHOOL_SETTINGS: SchoolSettings = {
   instructions: "",
   logoDataUrl: null,
   logoFileName: null,
+  principalSignDataUrl: null,
+  principalSignFileName: null,
+  classTeacherSignDataUrl: null,
+  classTeacherSignFileName: null,
   showPhotoBox: false,
   cardsPerPage: 3,
 };
