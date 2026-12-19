@@ -76,6 +76,10 @@ export async function exportPagesToPdf(
             padding-top: 0px !important;
             padding-bottom: 6px !important;
           }
+          .a4-page [data-pdf-sign-label="true"] {
+            padding-top: 0px !important;
+            padding-bottom: 4px !important;
+          }
         `;
         clonedDoc.head.appendChild(fixStyle);
 
